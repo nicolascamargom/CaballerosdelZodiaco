@@ -1,0 +1,153 @@
+openapi: 3.0.0
+info:
+  title: API de Caballeros del Zodiaco
+  description: API para gestionar los Caballeros del Zodiaco, conectada a MongoDB Atlas
+  version: "1.0.0"
+  contact:
+    name: Caballeros API Support
+
+servers:
+  - url: http://localhost:3000
+    description: Servidor de desarrollo local
+  # Aquí puedes agregar la URL de tu servidor en la nube cuando lo despliegues
+  # - url: https://tu-dominio-en-la-nube.com
+  #   description: Servidor de producción
+
+components:
+  schemas:
+    Caballero:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: MongoDB ObjectId
+        nombre:
+          type: string
+          description: Nombre del caballero
+        constelacion:
+          type: string
+          description: Constelación del caballero
+        rango:
+          type: string
+          description: Rango del caballero (bronce, plata, oro)
+        imagen:
+          type: string
+          description: URL de la imagen del caballero
+      required:
+        - nombre
+        - constelacion
+        - rango
+    Error:
+      type: object
+      properties:
+        mensaje:
+          type: string
+          description: Mensaje de error
+
+paths:
+  /:
+    get:
+      summary: Endpoint de estado
+      description: Confirma que la API está funcionando y conectada a MongoDB Atlas
+      responses:
+        "200":
+          description: API funcionando correctamente
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "🚀 API de Caballeros del Zodiaco - Conectada a MongoDB Atlas (cluster0.a0r35zs)"
+
+  /caballeros:
+    get:
+      summary: Listar todos los caballeros
+      description: Obtiene la lista completa de caballeros almacenados en la base de datos
+      responses:
+        "200":
+          description: Lista de caballeros recuperada exitosamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Caballero'
+        "500":
+          description: Error del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /caballeros/{nombre}:
+    get:
+      summary: Buscar caballero por nombre exacto
+      description: Busca un caballero por su nombre exacto (caso sensitivo)
+      parameters:
+        - in: path
+          name: nombre
+          required: true
+          schema:
+            type: string
+          description: Nombre del caballero a buscar
+          example: "Seiya"
+      responses:
+        "200":
+          description: Caballero encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Caballero'
+        "404":
+          description: Caballero no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        "500":
+          description: Error del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /caballeros/search:
+    get:
+      summary: Búsqueda flexible de caballeros
+      description: |
+        Realiza una búsqueda tolerante del caballero usando diferentes estrategias:
+        1. Búsqueda con collation (ignora mayúsculas y diacríticos)
+        2. Búsqueda exacta con regex (case-insensitive)
+        3. Búsqueda parcial (subcadena, case-insensitive)
+      parameters:
+        - in: query
+          name: nombre
+          required: true
+          schema:
+            type: string
+          description: Nombre o parte del nombre del caballero a buscar
+          example: "seiya"
+      responses:
+        "200":
+          description: Caballero encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Caballero'
+        "400":
+          description: Falta el parámetro nombre
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        "404":
+          description: Caballero no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        "500":
+          description: Error del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
